@@ -1,0 +1,419 @@
+{
+ "title": "Aurora · Planta ao vivo (Torre de Controle)",
+ "description": "Genie da Torre de Controle da Manufatura: OEE, perdas em R$, rastreabilidade de lotes, energia e água, manutenção preditiva e a telemetria ao vivo da planta (Zerobus). Dados sintéticos de demonstração.",
+ "serialized_space": {
+  "version": 2,
+  "config": {
+   "sample_questions": [
+    {
+     "id": "084a657912294c48af3cddb058a0460f",
+     "question": [
+      "Para onde foram os produtos do lote VLX-2611?"
+     ]
+    },
+    {
+     "id": "1edec941d8684771b4216a0a6cc484fb",
+     "question": [
+      "Qual linha gasta mais energia por mil unidades?"
+     ]
+    },
+    {
+     "id": "a4195c17202940249ef9363c46ccf303",
+     "question": [
+      "Onde estou perdendo mais dinheiro esta semana?"
+     ]
+    },
+    {
+     "id": "cf557e7a8e33468d978f5ca494e9bf34",
+     "question": [
+      "Quais equipamentos estão em alarme agora?"
+     ]
+    }
+   ]
+  },
+  "data_sources": {
+   "tables": [
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.dim_equipamento",
+     "description": [
+      "Equipamentos de cada linha (enchedora, rosqueadora, rotuladora, encartuchadeira, encaixotadora). O equipamento_id segue o padrão TIPO-LINHA, ex.: RSQ-PERF03 = rosqueadora da SOR-PERF-03."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.dim_fabrica",
+     "description": [
+      "Dimensão de fábricas. CAJ = Sorocaba (SP), BEN = Manaus (PA)."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.dim_linha",
+     "description": [
+      "Linhas de produção por fábrica, com capacidade nominal (capacidade_un_hora) e custo estimado da hora parada (custo_hora_parada_brl). Categorias: Perfumaria, Cabelos, Corpo, Maquiagem."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.dim_lote_componente",
+     "description": [
+      "Lotes de componentes (válvulas spray) usados em cada linha de perfumaria, com fornecedor e período de uso. Colunas: lote_componente, componente, fornecedor, linha_id, data_inicio_uso, data_fim_uso."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.dim_meta_utilidades",
+     "description": [
+      "Meta de kWh e de litros por mil unidades boas por linha."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.dim_sku",
+     "description": [
+      "SKUs com marca, preço médio de venda e custo unitário (fictícios). Junta com fato_producao_turno e fato_perdas_oee por sku e linha_id."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.dim_tag",
+     "description": [
+      "Catálogo de tags dos CLPs com valor normal e limites de alerta e crítico (vibracao_mm_s, temperatura_c, estado por equipamento; velocidade_un_min, refugo_pct, potencia_kw, agua_l_min por linha)."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.fato_defeitos_qualidade",
+     "description": [
+      "Defeitos de qualidade por linha, turno, tipo de defeito e lote de componente. Colunas: data, turno, linha_id, sku, lote_componente (só perfumaria — ver dim_lote_componente), defeito (Vazamento, Válvula mal posicionada, Tampa solta, Rótulo desalinhado, Volume abaixo do especificado), quantidade (unidades refugadas)."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.fato_expedicao",
+     "description": [
+      "Remessas de cada lote de produto para os centros de distribuição: pedido_id, data_expedicao, centro_distribuicao, uf_destino, canal, quantidade e status_entrega (Entregue, Em trânsito)."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.fato_falhas_equipamento",
+     "description": [
+      "Histórico de falhas mecânicas (quebras) por equipamento. Usado para treinar o modelo de manutenção preditiva."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.fato_lote_produto",
+     "description": [
+      "Lotes de produto acabado (um por linha, dia e turno) com o lote de componente usado (lote_componente), taxa de defeito, status_qualidade (Liberado, Em análise, Em quarentena) e unidades_em_estoque."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.fato_ordens_manutencao",
+     "description": [
+      "Ordens de manutenção preventiva e corretiva por equipamento."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.fato_paradas",
+     "description": [
+      "Cada parada de linha com motivo, equipamento e duração. Colunas: parada_id, data_hora_inicio, data, turno, linha_id, equipamento_id, tipo_parada (Planejada / Não planejada), motivo, duracao_min, descricao."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.fato_perdas_oee",
+     "description": [
+      "Perdas de OEE por linha, dia e turno nas seis grandes perdas, em minutos e em R$ (valor_brl). Os minutos reconciliam com o OEE oficial. Use para 'onde estou perdendo dinheiro'."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.fato_previsao_falha_diaria",
+     "description": [
+      "Histórico DIÁRIO da probabilidade de quebra em 7 dias por equipamento. Mesmas colunas de previsao_falha_equipamento, mas com uma linha por dia. Use para ver a evolução do risco ao longo do tempo."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.fato_producao_turno",
+     "description": [
+      "Produção bruta por linha, dia e turno. Contém tempo_planejado_min, tempo_operando_min, tempo_parado_min, unidades_planejadas, unidades_produzidas, unidades_boas, unidades_refugadas e os pilares oee, disponibilidade, performance, qualidade (0 a 1). Para OEE agregado, prefira SEMPRE a mv_oee_manufatura."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.fato_sensores_equipamento",
+     "description": [
+      "Leituras horárias de sensores IoT por equipamento. Colunas: data_hora, equipamento_id, vibracao_mm_s (normal 1,8–3,0), temperatura_c, corrente_a, torque_nm (só rosqueadoras, alvo 2,2 Nm), pressao_bar (só enchedoras)."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.fato_utilidades_turno",
+     "description": [
+      "Energia (energia_kwh) e água (agua_l) por linha, dia e turno, com unidades produzidas e boas. Intensidade = consumo / unidades_boas × 1000."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.gold_alarmes_planta",
+     "description": [
+      "Alarmes da telemetria ao vivo por equipamento, tag e minuto, com severidade e lote de componente em uso."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.gold_tag_estado",
+     "description": [
+      "Último valor de cada tag da planta ao vivo (telemetria do Zerobus), com severidade (normal, alerta, critico) e o instante da leitura (event_ts)."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.gold_telemetria_minuto",
+     "description": [
+      "Telemetria ao vivo agregada por minuto e linha: velocidade, refugo, potência, água, pior vibração relativa e leituras fora do limite."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.mv_oee_manufatura",
+     "description": [
+      "FONTE OFICIAL dos indicadores de OEE. Metric view — use MEASURE(OEE), MEASURE(Disponibilidade), MEASURE(Performance), MEASURE(Qualidade). Dimensões: Fábrica (SOR = Sorocaba, MAN = Manaus), Linha, Semana, Mês, Turno, SKU, Categoria. Valores de OEE entre 0 e 1 (multiplique por 100 para %)."
+     ]
+    },
+    {
+     "identifier": "{{CATALOGO}}.{{SCHEMA}}.previsao_falha_equipamento",
+     "description": [
+      "Previsão MAIS RECENTE (snapshot de hoje) de quebra em 7 dias por equipamento. Colunas: data_referencia, equipamento_id, linha_id, equipamento_nome, prob_falha_7d (0 a 1), nivel_risco (Alto >= 0,8 / Médio >= 0,4 / Baixo), vibracao_media_mm_s, vibracao_normal_mm_s, temperatura_media_c, torque_desvio, dias_desde_manutencao, principais_fatores, acao_recomendada."
+     ]
+    }
+   ]
+  },
+  "instructions": {
+   "text_instructions": [
+    {
+     "id": "eb1b5c48c7554d3abbef6db102ea7c88",
+     "content": [
+      "## Regras gerais\n",
+      "\n",
+      "1. Responda sempre em português.\n",
+      "2. Para OEE, disponibilidade, performance e qualidade AGREGADOS, use SEMPRE a metric view `mv_oee_manufatura` com MEASURE(). Nunca multiplique médias de pilares nem use unidades_planejadas como base de performance.\n",
+      "3. A metric view exige GROUP BY ALL e não aceita SELECT *.\n",
+      "4. Valores de OEE na metric view estão entre 0 e 1. Multiplique por 100 para exibir como percentual.\n",
+      "5. Fábricas: SOR = Sorocaba, MAN = Manaus.\n",
+      "6. Linhas de Sorocaba: SOR-PERF-01, SOR-PERF-03, SOR-PERF-05 (perfumaria), SOR-CAB-02 (cabelos), SOR-CORP-04 (corpo), SOR-MAQ-06 (maquiagem).\n",
+      "7. Turnos: A (06h–14h), B (14h–22h), C (22h–06h).\n",
+      "\n",
+      "## Análise de causa raiz\n",
+      "\n",
+      "Quando o usuário perguntar POR QUE o OEE caiu ou por que houve queda de qualidade/disponibilidade:\n",
+      "1. Primeiro identifique a linha e o período afetado usando mv_oee_manufatura.\n",
+      "2. Cruze com fato_paradas para ver paradas não planejadas (motivo, equipamento, duração).\n",
+      "3. Cruze com fato_defeitos_qualidade para ver tipos de defeito e lotes de componente.\n",
+      "4. Cruze com fato_sensores_equipamento para verificar anomalias de vibração, temperatura e torque.\n",
+      "5. Cruze com dim_lote_componente para identificar o fornecedor e o período de uso do lote.\n",
+      "\n",
+      "## Manutenção preditiva\n",
+      "\n",
+      "- Para a previsão ATUAL, use previsao_falha_equipamento (snapshot mais recente).\n",
+      "- Para a evolução histórica do risco, use fato_previsao_falha_diaria.\n",
+      "- nivel_risco: Alto (prob >= 0,8), Médio (prob >= 0,4), Baixo (prob < 0,4).\n",
+      "- Faixa normal de vibração: 1,8 a 3,0 mm/s. Acima de 3,0 é alerta; acima de 4,0 é crítico.\n",
+      "\n",
+      "## Custo de parada\n",
+      "\n",
+      "Use dim_linha.custo_hora_parada_brl para calcular o impacto financeiro de paradas. Fórmula: duracao_min / 60 × custo_hora_parada_brl.\n",
+      "\n",
+      "## Outliers de OEE\n",
+      "\n",
+      "Para identificar outliers, calcule média e desvio-padrão por linha e marque como outlier quando |OEE - média| > 2 × desvio.## Perdas em R$\n",
+      "- Para perdas de OEE em dinheiro use fato_perdas_oee: SUM(valor_brl) por perda, linha ou semana. As seis perdas são Quebras de equipamento, Setup e limpeza, Esperas e ajustes, Pequenas paradas, Velocidade reduzida e Refugo e retrabalho.\n",
+      "- Tempo perdido vale dim_linha.custo_hora_parada_brl; refugo vale dim_sku.custo_unitario_brl.\n",
+      "\n",
+      "## Rastreabilidade\n",
+      "- Do lote de componente ao cliente: dim_lote_componente → fato_lote_produto (lote_componente) → fato_expedicao (lote_produto).\n",
+      "- 'Em quarentena' = lote retido na fábrica; unidades expedidas estão em fato_expedicao.\n",
+      "\n",
+      "## Energia e água\n",
+      "- Intensidade: SUM(energia_kwh) / SUM(unidades_boas) × 1000 (kWh por mil unidades) e o mesmo para agua_l. Compare com dim_meta_utilidades.\n",
+      "\n",
+      "## Planta ao vivo\n",
+      "- A telemetria ao vivo chega pelo Zerobus. Para o estado atual use gold_tag_estado; para a última hora use gold_telemetria_minuto e gold_alarmes_planta. Os valores ao vivo são de hoje (event_ts), o histórico vai até 25/11/2026.\n"
+     ]
+    }
+   ],
+   "example_question_sqls": [
+    {
+     "id": "08b348486f234f9793c4ee508fc9d033",
+     "question": [
+      "Qual o custo estimado das paradas não planejadas por linha neste mês?"
+     ],
+     "sql": [
+      "SELECT\n",
+      "  l.`linha_nome`,\n",
+      "  l.`custo_hora_parada_brl`,\n",
+      "  SUM(p.`duracao_min`) AS total_min_parada,\n",
+      "  ROUND(SUM(p.`duracao_min`) / 60.0 * l.`custo_hora_parada_brl`, 0) AS custo_estimado_brl\n",
+      "FROM `{{CATALOGO}}`.`{{SCHEMA}}`.`fato_paradas` p\n",
+      "JOIN `{{CATALOGO}}`.`{{SCHEMA}}`.`dim_linha` l\n",
+      "  ON p.`linha_id` = l.`linha_id`\n",
+      "WHERE p.`tipo_parada` = 'Não planejada'\n",
+      "  AND p.`data` >= date_trunc('MONTH', current_date())\n",
+      "GROUP BY l.`linha_nome`, l.`custo_hora_parada_brl`\n",
+      "ORDER BY custo_estimado_brl DESC"
+     ]
+    },
+    {
+     "id": "12836a2948524f9fa8168053929a425e",
+     "question": [
+      "Como evoluiu a vibração da rosqueadora da PERF-03 nos últimos 30 dias?"
+     ],
+     "sql": [
+      "SELECT\n",
+      "  DATE(s.`data_hora`) AS dia,\n",
+      "  AVG(s.`vibracao_mm_s`) AS media_vibracao,\n",
+      "  MAX(s.`vibracao_mm_s`) AS max_vibracao,\n",
+      "  AVG(s.`temperatura_c`) AS media_temperatura\n",
+      "FROM `{{CATALOGO}}`.`{{SCHEMA}}`.`fato_sensores_equipamento` s\n",
+      "JOIN `{{CATALOGO}}`.`{{SCHEMA}}`.`dim_equipamento` e\n",
+      "  ON s.`equipamento_id` = e.`equipamento_id`\n",
+      "WHERE e.`linha_id` = 'SOR-PERF-03'\n",
+      "  AND e.`tipo` = 'RSQ'\n",
+      "  AND DATE(s.`data_hora`) >= current_date() - INTERVAL 30 DAYS\n",
+      "GROUP BY DATE(s.`data_hora`)\n",
+      "ORDER BY dia"
+     ]
+    },
+    {
+     "id": "38921b2a4f4c4af99c19db26ca4ea0f3",
+     "question": [
+      "Quais equipamentos têm risco alto de falha nos próximos 7 dias?"
+     ],
+     "sql": [
+      "SELECT\n",
+      "  `equipamento_nome`,\n",
+      "  `linha_id`,\n",
+      "  `prob_falha_7d` * 100 AS prob_falha_pct,\n",
+      "  `nivel_risco`,\n",
+      "  `vibracao_media_mm_s`,\n",
+      "  `dias_desde_manutencao`,\n",
+      "  `principais_fatores`,\n",
+      "  `acao_recomendada`\n",
+      "FROM `{{CATALOGO}}`.`{{SCHEMA}}`.`previsao_falha_equipamento`\n",
+      "WHERE `nivel_risco` IN ('Alto', 'Médio')\n",
+      "ORDER BY `prob_falha_7d` DESC"
+     ]
+    },
+    {
+     "id": "4950cb11d2354bcea05c1d154aa5dafc",
+     "question": [
+      "Qual o OEE de cada linha de Sorocaba nas últimas 8 semanas?"
+     ],
+     "sql": [
+      "WITH semanas AS (\n",
+      "  SELECT DISTINCT `Semana`\n",
+      "  FROM `{{CATALOGO}}`.`{{SCHEMA}}`.`mv_oee_manufatura`\n",
+      "  WHERE `Fábrica` = 'SOR'\n",
+      "  ORDER BY `Semana` DESC\n",
+      "  LIMIT 8\n",
+      ")\n",
+      "SELECT\n",
+      "  `Semana`,\n",
+      "  `Linha`,\n",
+      "  MEASURE(`OEE`) * 100 AS oee_pct,\n",
+      "  MEASURE(`Disponibilidade`) * 100 AS disponibilidade_pct,\n",
+      "  MEASURE(`Performance`) * 100 AS performance_pct,\n",
+      "  MEASURE(`Qualidade`) * 100 AS qualidade_pct\n",
+      "FROM `{{CATALOGO}}`.`{{SCHEMA}}`.`mv_oee_manufatura`\n",
+      "WHERE `Fábrica` = 'SOR'\n",
+      "  AND `Semana` IN (SELECT `Semana` FROM semanas)\n",
+      "GROUP BY ALL\n",
+      "ORDER BY `Linha`, `Semana`"
+     ]
+    },
+    {
+     "id": "49f4390240ec4f059314e1d82b9b5883",
+     "question": [
+      "Para onde foram os produtos feitos com o lote de válvulas VLX-2611?"
+     ],
+     "sql": [
+      "SELECT e.uf_destino, e.canal, e.status_entrega, SUM(e.quantidade) AS unidades, COUNT(DISTINCT e.pedido_id) AS pedidos\n",
+      "FROM {{CATALOGO}}.{{SCHEMA}}.fato_lote_produto l\n",
+      "JOIN {{CATALOGO}}.{{SCHEMA}}.fato_expedicao e ON e.lote_produto = l.lote_produto\n",
+      "WHERE l.lote_componente = 'VLX-2611'\n",
+      "GROUP BY ALL\n",
+      "ORDER BY unidades DESC\n"
+     ]
+    },
+    {
+     "id": "6c075dded45c494c99f528020e7a0498",
+     "question": [
+      "Quanto perdemos em reais com cada uma das seis grandes perdas nas últimas 4 semanas?"
+     ],
+     "sql": [
+      "SELECT perda, pilar, ROUND(SUM(valor_brl), 0) AS perda_brl, ROUND(SUM(minutos) / 60, 1) AS horas\n",
+      "FROM {{CATALOGO}}.{{SCHEMA}}.fato_perdas_oee\n",
+      "WHERE data > (SELECT MAX(data) FROM {{CATALOGO}}.{{SCHEMA}}.fato_perdas_oee) - INTERVAL 28 DAYS\n",
+      "GROUP BY perda, pilar\n",
+      "ORDER BY perda_brl DESC\n"
+     ]
+    },
+    {
+     "id": "769f789a6e1f46e88f51a55aeacc1738",
+     "question": [
+      "Quais linhas estão acima da meta de energia por mil unidades?"
+     ],
+     "sql": [
+      "SELECT u.linha_id, ROUND(SUM(u.energia_kwh) / SUM(u.unidades_boas) * 1000, 2) AS kwh_por_mil, MAX(m.meta_kwh_mil_un) AS meta\n",
+      "FROM {{CATALOGO}}.{{SCHEMA}}.fato_utilidades_turno u\n",
+      "JOIN {{CATALOGO}}.{{SCHEMA}}.dim_meta_utilidades m ON m.linha_id = u.linha_id\n",
+      "WHERE u.data > (SELECT MAX(data) FROM {{CATALOGO}}.{{SCHEMA}}.fato_utilidades_turno) - INTERVAL 28 DAYS\n",
+      "GROUP BY u.linha_id\n",
+      "ORDER BY kwh_por_mil / meta DESC\n"
+     ]
+    },
+    {
+     "id": "a697b6985f0642d9b41797128aa31e95",
+     "question": [
+      "Qual lote de componente causou mais defeitos de vazamento na SOR-PERF-03?"
+     ],
+     "sql": [
+      "SELECT\n",
+      "  d.`lote_componente`,\n",
+      "  lc.`fornecedor`,\n",
+      "  lc.`data_inicio_uso`,\n",
+      "  lc.`data_fim_uso`,\n",
+      "  d.`defeito`,\n",
+      "  SUM(d.`quantidade`) AS total_refugadas\n",
+      "FROM `{{CATALOGO}}`.`{{SCHEMA}}`.`fato_defeitos_qualidade` d\n",
+      "JOIN `{{CATALOGO}}`.`{{SCHEMA}}`.`dim_lote_componente` lc\n",
+      "  ON d.`lote_componente` = lc.`lote_componente` AND d.`linha_id` = lc.`linha_id`\n",
+      "WHERE d.`linha_id` = 'SOR-PERF-03'\n",
+      "  AND d.`defeito` = 'Vazamento'\n",
+      "GROUP BY ALL\n",
+      "ORDER BY total_refugadas DESC"
+     ]
+    },
+    {
+     "id": "ad4e891e12f8438ab077401ce2f10062",
+     "question": [
+      "Quais equipamentos estão em alarme agora na planta?"
+     ],
+     "sql": [
+      "SELECT linha_id, equipamento_id, tag, valor, severidade, event_ts\n",
+      "FROM {{CATALOGO}}.{{SCHEMA}}.gold_tag_estado\n",
+      "WHERE severidade IN ('alerta', 'critico')\n",
+      "ORDER BY severidade DESC, event_ts DESC\n"
+     ]
+    },
+    {
+     "id": "cf8d6fb358ed4b0a82970aaf37eb56a2",
+     "question": [
+      "Quais foram as principais paradas não planejadas da SOR-PERF-03 na semana de 09/nov?"
+     ],
+     "sql": [
+      "SELECT\n",
+      "  p.`data`,\n",
+      "  p.`turno`,\n",
+      "  e.`equipamento_nome`,\n",
+      "  p.`motivo`,\n",
+      "  p.`duracao_min`,\n",
+      "  p.`descricao`\n",
+      "FROM `{{CATALOGO}}`.`{{SCHEMA}}`.`fato_paradas` p\n",
+      "JOIN `{{CATALOGO}}`.`{{SCHEMA}}`.`dim_equipamento` e\n",
+      "  ON p.`equipamento_id` = e.`equipamento_id`\n",
+      "WHERE p.`linha_id` = 'SOR-PERF-03'\n",
+      "  AND p.`data` >= '2026-11-09'\n",
+      "  AND p.`data` <= '2026-11-15'\n",
+      "  AND p.`tipo_parada` = 'Não planejada'\n",
+      "ORDER BY p.`duracao_min` DESC"
+     ]
+    }
+   ]
+  }
+ }
+}

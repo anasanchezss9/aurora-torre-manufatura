@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" font-family="DM Sans, Helvetica, Arial, sans-serif">
+  <rect width="1000" height="600" fill="#F9F7F4"/>
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#1B3139">Aurora · Torre de Controle da Manufatura</text>
+  <text x="40" y="68" font-size="14" fill="#5A6F77">Tempo real, histórico e ação nas mesmas tabelas governadas. App, Genie e Genie One leem a mesma metric view de OEE.</text>
+
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5A6F77"/>
+    </marker>
+    <style>
+      .no { stroke-width: 2; rx: 12; }
+      .t { font-size: 16px; font-weight: 700; fill: #1B3139; }
+      .d { font-size: 12.5px; fill: #44565C; }
+      .l { font-size: 12px; fill: #5A6F77; font-weight: 600; }
+      .linha { stroke: #5A6F77; stroke-width: 1.8; fill: none; marker-end: url(#seta); }
+    </style>
+  </defs>
+
+  <text x="40" y="112" class="l">CAMADA 1 · DO CLP À TABELA DELTA</text>
+  <rect x="40" y="122" width="270" height="96" class="no" fill="#FFFFFF" stroke="#9AA7AB"/>
+  <text x="60" y="152" class="t">CLPs da planta (simulados)</text>
+  <text x="60" y="174" class="d">vibração · temperatura · estado</text>
+  <text x="60" y="194" class="d">uma leitura a cada 2 s por máquina</text>
+
+  <rect x="365" y="122" width="270" height="96" class="no" fill="#FFF1EC" stroke="#FF3621"/>
+  <text x="385" y="152" class="t">Zerobus Ingest</text>
+  <text x="385" y="174" class="d">bronze_telemetria_planta</text>
+  <text x="385" y="194" class="d">o app publica com o service principal</text>
+
+  <rect x="690" y="122" width="270" height="96" class="no" fill="#EAF1FB" stroke="#2272B4"/>
+  <text x="710" y="152" class="t">Lakeflow Pipelines</text>
+  <text x="710" y="174" class="d">silver sem duplicadas · gold por tag</text>
+  <text x="710" y="194" class="d">liga quando alguém abre a tela</text>
+
+  <path d="M310,170 L360,170" class="linha"/>
+  <text x="318" y="160" class="d">gRPC</text>
+  <path d="M635,170 L685,170" class="linha"/>
+
+  <text x="200" y="258" class="l">CAMADA 2 · GOVERNANÇA, MODELO E TRANSAÇÕES</text>
+  <rect x="40" y="272" width="270" height="96" class="no" fill="#EDF6EF" stroke="#00A972"/>
+  <text x="60" y="302" class="t">Unity Catalog</text>
+  <text x="60" y="324" class="d">metric view mv_oee_manufatura</text>
+  <text x="60" y="344" class="d">perdas em R$ · lotes · energia</text>
+
+  <rect x="365" y="272" width="270" height="96" class="no" fill="#F3EEFB" stroke="#7B4FD0"/>
+  <text x="385" y="302" class="t">Modelo preditivo</text>
+  <text x="385" y="324" class="d">MLflow · alias champion</text>
+  <text x="385" y="344" class="d">probabilidade de quebra em 7 dias</text>
+
+  <rect x="690" y="272" width="270" height="96" class="no" fill="#EAF1FB" stroke="#2272B4"/>
+  <text x="710" y="302" class="t">Lakebase (Postgres)</text>
+  <text x="710" y="324" class="d">ordens de serviço · aprovações</text>
+  <text x="710" y="344" class="d">scale-to-zero</text>
+
+  <path d="M825,218 L825,232 L175,232 L175,268" class="linha"/>
+  <text x="600" y="248" class="d">Delta</text>
+
+  <text x="200" y="408" class="l">CAMADA 3 · CONSUMO</text>
+  <rect x="40" y="422" width="270" height="110" class="no" fill="#F3EEFB" stroke="#7B4FD0"/>
+  <text x="60" y="452" class="t">Genie e Foundation Model API</text>
+  <text x="60" y="474" class="d">Genie dentro do app</text>
+  <text x="60" y="494" class="d">LLM escreve a justificativa da OS</text>
+
+  <rect x="365" y="422" width="270" height="110" class="no" fill="#FFF1EC" stroke="#FF3621"/>
+  <text x="385" y="452" class="t">Torre de Controle (App)</text>
+  <text x="385" y="474" class="d">FastAPI · React · three.js</text>
+  <text x="385" y="494" class="d">planta 3D · OS escrita pela IA</text>
+  <text x="385" y="514" class="d">perdas · rastreabilidade · "e se"</text>
+
+  <rect x="690" y="422" width="270" height="110" class="no" fill="#EDF6EF" stroke="#00A972"/>
+  <text x="710" y="452" class="t">Genie One</text>
+  <text x="710" y="474" class="d">investigação · Genie Agent</text>
+  <text x="710" y="494" class="d">documento · slides · painel</text>
+  <text x="710" y="514" class="d">skill e boletim das 7h por e-mail</text>
+
+  <path d="M175,368 L175,418" class="linha"/>
+  <path d="M500,368 L500,418" class="linha"/>
+  <path d="M825,368 L825,418" class="linha"/>
+
+  <text x="40" y="572" font-size="12.5" fill="#5A6F77">Aurora Cosméticos é fictícia; fábricas, equipamentos e números são dados sintéticos.</text>
+</svg>

@@ -1,0 +1,138 @@
+bundle:
+  name: aurora-torre-manufatura
+
+sync:
+  exclude:
+    - docs/**
+    - frontend/**
+    - blender/**
+
+variables:
+  catalog:
+    description: Catálogo do Unity Catalog onde a demo grava (precisa existir e você precisa de CREATE SCHEMA nele)
+  schema:
+    description: Schema da demo (o notebook 01 cria)
+    default: manufatura_demo
+  warehouse_id:
+    description: SQL warehouse (serverless) usado pelo app e pelo Genie
+  zerobus_endpoint:
+    description: "Endpoint do Zerobus Ingest: <workspace_id>.zerobus.<regiao>.cloud.databricks.com"
+  llm_endpoint:
+    description: Endpoint da Foundation Model API que escreve a justificativa da OS
+    default: databricks-gpt-6-luna
+  lakebase_project:
+    description: Projeto Lakebase das ordens de serviço
+    default: aurora-manufatura-ops
+  app_name:
+    description: Nome do Databricks App
+    default: aurora-torre-manufatura
+
+resources:
+  postgres_projects:
+    ordens:
+      project_id: ${var.lakebase_project}
+      display_name: Aurora · ordens de serviço da Torre de Controle
+      pg_version: 17
+
+  pipelines:
+    telemetria_planta:
+      name: aurora-telemetria-planta
+      serverless: true
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      continuous: false
+      configuration:
+        catalogo: ${var.catalog}
+        schema: ${var.schema}
+      libraries:
+        - file:
+            path: ./pipeline/telemetria_planta.py
+
+  jobs:
+    preparar_demo:
+      name: aurora-preparar-demo
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalogo
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+      tasks:
+        - task_key: dados
+          notebook_task:
+            notebook_path: ./dados/01_dados_manufatura.py
+        - task_key: modelo
+          depends_on: [{task_key: dados}]
+          notebook_task:
+            notebook_path: ./dados/02_modelo_manutencao_preditiva.py
+        - task_key: planta_ao_vivo
+          depends_on: [{task_key: modelo}]
+          notebook_task:
+            notebook_path: ./dados/03_dados_planta_ao_vivo.py
+        - task_key: bronze
+          depends_on: [{task_key: planta_ao_vivo}]
+          notebook_task:
+            notebook_path: ./dados/04_bronze_telemetria.py
+        - task_key: pipeline
+          depends_on: [{task_key: bronze}]
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.telemetria_planta.id}
+        - task_key: genie
+          depends_on: [{task_key: pipeline}]
+          notebook_task:
+            notebook_path: ./genie/criar_genie.py
+            base_parameters:
+              warehouse_id: ${var.warehouse_id}
+        - task_key: permissoes_app
+          depends_on: [{task_key: genie}]
+          notebook_task:
+            notebook_path: ./dados/05_permissoes_app.py
+            base_parameters:
+              app: ${var.app_name}
+              pipeline_id: ${resources.pipelines.telemetria_planta.id}
+
+  apps:
+    torre:
+      name: ${var.app_name}
+      description: Torre de Controle da Manufatura · Aurora Cosméticos (fictícia, dados sintéticos)
+      source_code_path: ./app
+      user_api_scopes: [dashboards.genie]
+      config:
+        command: ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+        env:
+          - name: WAREHOUSE_ID
+            value_from: warehouse
+          - name: SCHEMA_FQ
+            value: ${var.catalog}.${var.schema}
+          - name: LAKEBASE_PROJECT
+            value: ${var.lakebase_project}
+          - name: LAKEBASE_ENDPOINT
+            value: projects/${var.lakebase_project}/branches/production/endpoints/primary
+          - name: ZEROBUS_MODE
+            value: real
+          - name: ZEROBUS_SERVER_ENDPOINT
+            value: ${var.zerobus_endpoint}
+          - name: PIPELINE_ID
+            value: ${resources.pipelines.telemetria_planta.id}
+          - name: LLM_ENDPOINT
+            value: ${var.llm_endpoint}
+          - name: MLFLOW_DISABLE_AGENT_HINT
+            value: "1"
+      resources:
+        - name: warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: llm
+          serving_endpoint:
+            name: ${var.llm_endpoint}
+            permission: CAN_QUERY
+        - name: lakebase
+          postgres:
+            branch: ${resources.postgres_projects.ordens.name}/branches/production
+            database: ${resources.postgres_projects.ordens.name}/branches/production/databases/databricks-postgres
+            permission: CAN_CONNECT_AND_CREATE
+
+targets:
+  dev:
+    default: true
