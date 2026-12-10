@@ -105,6 +105,7 @@ export function Roteiro({ passos, passo, onPasso, onSair }: {
   const [alvoAtivo, setAlvoAtivo] = useState<string | null>(null)
   const alvoRef = useRef<HTMLElement | null>(null)
   const rolouPara = useRef<HTMLElement | null>(null)
+  const ultimaCaixa = useRef('')
   const painel = useRef<HTMLElement>(null)
   const [manual, setManual] = useState<Ponto | null>(null)
   const [arrastando, setArrastando] = useState(false)
@@ -128,6 +129,8 @@ export function Roteiro({ passos, passo, onPasso, onSair }: {
   useEffect(() => {
     alvoRef.current = null
     rolouPara.current = null
+    // Passo seguido que destaca o mesmo elemento: sem isto a caixa "não mudou" e não volta.
+    ultimaCaixa.current = ''
     setDestaque(null)
     setAlvoAtivo(null)
     const procurar = () => {
@@ -149,15 +152,14 @@ export function Roteiro({ passos, passo, onPasso, onSair }: {
   // O destaque acompanha o alvo quadro a quadro (rolagem, animações, layout mudando).
   useEffect(() => {
     let quadro = 0
-    let ultimo = ''
     const seguir = () => {
       const el = alvoRef.current
       if (el?.isConnected) {
         const r = el.getBoundingClientRect()
         const c = { top: r.top - MARGEM_DESTAQUE, left: r.left - MARGEM_DESTAQUE, width: r.width + 2 * MARGEM_DESTAQUE, height: r.height + 2 * MARGEM_DESTAQUE }
         const chave = [c.top, c.left, c.width, c.height].map(Math.round).join('|')
-        if (chave !== ultimo) { ultimo = chave; setDestaque(c) }
-      } else if (ultimo) { ultimo = ''; setDestaque(null) }
+        if (chave !== ultimaCaixa.current) { ultimaCaixa.current = chave; setDestaque(c) }
+      } else if (ultimaCaixa.current) { ultimaCaixa.current = ''; setDestaque(null) }
       quadro = requestAnimationFrame(seguir)
     }
     quadro = requestAnimationFrame(seguir)

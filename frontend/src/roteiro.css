@@ -18,7 +18,7 @@
 @keyframes rot-pulso { 50% { box-shadow: 0 0 0 5px var(--rot-cor-escrita), 0 0 36px 8px color-mix(in srgb, var(--rot-cor-escrita) 60%, transparent), 0 0 0 9999px #0307128c; } }
 
 .rot-painel { position: fixed; z-index: 70; left: 20px; bottom: 20px; width: 390px; max-width: calc(100vw - 40px); padding: 16px 18px 14px; border-radius: 18px;
-  background: var(--rot-fundo); border: 1px solid var(--rot-borda); color: var(--texto, #e2e8f0); box-shadow: 0 20px 50px #000c; }
+  background: var(--rot-fundo); border: 1px solid var(--rot-borda); color: #e2e8f0; box-shadow: 0 20px 50px #000c; text-align: left; line-height: normal; }
 .rot-painel:not(.arrastando) { transition: left .25s, top .25s; }
 .rot-arraste { margin: -16px -18px 0; padding: 4px 18px 0; border-radius: 18px 18px 0 0; cursor: grab; touch-action: none; user-select: none; }
 .rot-arraste button { cursor: pointer; }
@@ -33,7 +33,8 @@
 .rot-tempo { color: #cbd5e1; background: #1a2541; }
 .rot-fechar { display: grid; place-items: center; margin-left: auto; padding: 4px; border: none; border-radius: 8px; background: transparent; color: var(--rot-suave); cursor: pointer; }
 .rot-fechar:hover { color: #fff; background: #1a2541; }
-.rot-painel h4 { margin: 10px 0 6px; font-size: 16px; font-weight: 600; }
+/* O painel é escuro em qualquer app: as cores não herdam do tema da página. */
+.rot-painel h4 { margin: 10px 0 6px; font-size: 16px; font-weight: 600; color: #f8fafc; letter-spacing: normal; text-transform: none; }
 .rot-fala { margin: 0; font-size: 13.5px; line-height: 1.5; color: #cbd5e1; }
 .rot-acao { margin: 8px 0 0; font-size: 12.5px; color: var(--rot-cor-escrita); }
 .rot-busca { margin: 8px 0 0; font-size: 12px; font-style: italic; color: var(--rot-suave); }
