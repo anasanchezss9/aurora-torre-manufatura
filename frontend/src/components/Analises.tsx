@@ -62,7 +62,7 @@ export function PaginaPerdas() {
           <div className="seg">{[7, 28, 91].map((v) => <button key={v} className={dias === v ? 'sel' : ''} onClick={() => setDias(v)}>{v === 91 ? '13 semanas' : `${v} dias`}</button>)}</div>
         </div>
       </div>
-      <div className="grade-3">
+      <div className="grade-3" data-tour="perdas-resumo">
         <div className="card destaque">
           <span>Perdas no período</span>
           <b>{brl(d.total, true)}</b>
@@ -165,7 +165,7 @@ export function PaginaRastreabilidade({ inicial }: { inicial?: string }) {
         </div>
         {!d ? <div className="card carregando">Seguindo o lote…</div> : (
           <div className="rast-corpo">
-            <div className="card">
+            <div className="card" data-tour="rast-lote">
               <div className="fluxo-lote">
                 <div className="fl-no"><Boxes size={18} /><span>Lote de componente</span><b>{d.lote}</b><small>{d.componente.fornecedor} · {d.componente.componente}</small></div>
                 <ArrowRight className="fl-seta" />
@@ -260,7 +260,7 @@ export function PaginaUtilidades() {
           <h2>Quanto custa produzir, em kWh e em litros</h2>
         </div>
       </div>
-      <div className="grade-3">
+      <div className="grade-3" data-tour="util-resumo">
         <div className="card destaque">
           <span>Acima da meta em 4 semanas</span>
           <b>{brl(custoExcesso, true)}</b>

@@ -16,6 +16,10 @@ fábricas de Sorocaba e Manaus) e dados sintéticos.
 
 ## Ato 1 — A fábrica em uma tela (app, 12 min)
 
+Este ato está dentro do app como demo guiada: clique em **Roteiro**, no topo, ou abra o app com
+`?roteiro=1`. O painel traz a fala de cada passo e destaca o que mostrar; as setas do teclado
+avançam e voltam, e Esc sai.
+
 1. **Planta ao vivo.** Aba inicial: as linhas de Sorocaba em 3D, cada máquina mandando
    vibração, temperatura e estado a cada 2 segundos.
    > "Isso aqui não é um vídeo: cada leitura do CLP está entrando numa tabela Delta agora, sem Kafka no meio."

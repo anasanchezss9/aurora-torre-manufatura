@@ -22,7 +22,7 @@ export function Heatmap({ celulas, linhas, linhaSel, onLinha }: { celulas: Celul
     return m
   }, [celulas, linhas])
   return (
-    <div className="card">
+    <div className="card" data-tour="heatmap">
       <div className="card-topo">
         <div>
           <div className="eyebrow">OEE semanal por linha · metric view mv_oee_manufatura</div>
@@ -69,7 +69,7 @@ export function Heatmap({ celulas, linhas, linhaSel, onLinha }: { celulas: Celul
 
 export function ListaRisco({ itens, sel, onSel }: { itens: Risco[]; sel?: string; onSel: (r: Risco) => void }) {
   return (
-    <div className="card">
+    <div className="card" data-tour="lista-risco">
       <div className="card-topo">
         <div>
           <div className="eyebrow">Manutenção preditiva · modelo MLflow no Unity Catalog</div>

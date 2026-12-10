@@ -47,7 +47,8 @@ slides e o boletim chegando no e-mail. O vídeo está em
   `aurora-torre-manufatura.html` no Chrome ou no Edge, com os vídeos na mesma pasta. As setas passam
   os slides, `N` mostra as notas e `F` põe em tela cheia.
 - [`docs/roteiro.md`](docs/roteiro.md): como apresentar em 1h30, com a fala de cada momento, as
-  perguntas que sempre aparecem e o que fazer quando falha ao vivo.
+  perguntas que sempre aparecem e o que fazer quando falha ao vivo. A parte do app também está
+  dentro dele, no botão **Roteiro** (demo guiada).
 
 ## Arquitetura
 
@@ -84,6 +85,16 @@ caminho do lote suspeito até as remessas, energia e água por mil unidades, e o
 modelo do Unity Catalog.
 
 ![Rastreabilidade do lote VLX-2611](docs/img/app-rastreabilidade.jpg)
+
+**Demo guiada.** O botão **Roteiro**, no topo, conduz a apresentação em 13 passos, na ordem do Ato
+1 do roteiro. Cada passo troca para a aba certa, destaca com um contorno laranja o que mostrar e traz
+a fala entre aspas. Nos passos em que é preciso clicar (gerar e aprovar a OS, reiniciar), o contorno
+pisca em amarelo e o painel diz o que clicar; no passo do Genie, a pergunta já fica digitada. As
+setas ← e → trocam de passo e Esc sai. O passo fica na URL (`?roteiro=1&passo=6`), então dá para
+abrir direto num ponto da demo ou embutir o app num slide já guiando. Os passos estão em
+`frontend/src/roteiro.ts` e o componente em `frontend/src/components/Roteiro.tsx`.
+
+![Demo guiada no passo da rastreabilidade](docs/img/app-demo-guiada.jpg)
 
 ## Como rodar
 
@@ -188,3 +199,5 @@ agente e os pontos em que a IA errou estão em [`docs/construido-com-ia.md`](doc
   partir do chat e documentos em GA; skills e tarefas agendadas em Public Preview; artifacts
   (slides e painel) em Beta.
 - A modelagem 3D parte das primitivas do digital twin de óleo e gás de Ricardo Conegliam.
+- A demo guiada (botão **Roteiro**) é ideia e desenho da Claudia Charro, que fez assim na Torre de
+  Controle da Honda.

@@ -32,7 +32,7 @@ function CaminhoDado({ p }: { p: Planta }) {
     { icone: <Layers size={16} />, titulo: 'Gold · estado das tags', valor: `${num(lh.gold_alarmes)} alarmes`, nota: atrasoGold != null ? `atualizada há ${Math.round(atrasoGold / 60)} min` : 'primeira carga em instantes', ok: atrasoGold != null && atrasoGold < 600 },
   ]
   return (
-    <div className="card">
+    <div className="card" data-tour="caminho-dado">
       <div className="card-topo"><div><div className="eyebrow">Caminho do dado · sem Kafka, sem VM</div><h3>Do CLP à tabela Delta em segundos</h3></div></div>
       <div className="caminho">
         {passos.map((s, i) => (
@@ -91,7 +91,7 @@ function PainelLinha({ l, p, onAtualizar, irOrdens }: { l: LinhaVivo; p: Planta;
   }
   const osPior = p.os_abertas[pior.equipamento_id]
   return (
-    <div className="card painel-linha">
+    <div className="card painel-linha" data-tour="painel-linha">
       <div className="card-topo">
         <div>
           <div className="eyebrow">{l.fabrica_id === 'SOR' ? 'Fábrica Sorocaba' : 'Fábrica Manaus'} · {l.categoria}</div>
@@ -110,7 +110,7 @@ function PainelLinha({ l, p, onAtualizar, irOrdens }: { l: LinhaVivo; p: Planta;
       </div>
       <AnimatePresence>
         {(nova || (osPior && osPior.status === 'Proposta')) && (
-          <motion.div className="os-nova" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+          <motion.div className="os-nova" data-tour="os-proposta" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
             <div className="eyebrow">Ordem de serviço proposta · gravada no Lakebase</div>
             {nova && <p>{nova.justificativa}</p>}
             {nova && <div className="custo">Escrita por {nova.justificativa_fonte === 'deterministico' ? 'regra fixa' : nova.justificativa_fonte} · evita {brl(nova.custo_evitado_brl)} · peça: {nova.peca}</div>}
@@ -177,7 +177,7 @@ export function PlantaAoVivo({ irPara }: { irPara: (aba: string, extra?: string)
         <Kpi icone={<Droplets size={20} />} titulo={`Água · ${fabrica === 'SOR' ? 'Sorocaba' : 'Manaus'}`} valor={`${dec(doFab.reduce((s, l) => s + l.agua_l_min, 0), 0)} L/min`} />
       </section>
       <section className="planta-grade">
-        <div className="card cena">
+        <div className="card cena" data-tour="planta-3d">
           <div className="cena-topo">
             <div className="seg">
               {[['SOR', 'Fábrica Sorocaba (SP)'], ['MAN', 'Fábrica Manaus (AM)']].map(([id, nome]) => (
@@ -190,12 +190,12 @@ export function PlantaAoVivo({ irPara }: { irPara: (aba: string, extra?: string)
           <div className="cena-dica">Clique numa linha para aproximar · arraste para girar · role para dar zoom</div>
         </div>
         <div className="coluna-dir">
-          <div className="card cenarios">
+          <div className="card cenarios" data-tour="cenarios">
             <div className="eyebrow">Cenários da demonstração</div>
             <div className="cen-botoes">
               <button className={c.nome === 'quebra' ? 'ativo' : ''} onClick={() => cenario('quebra')}><PlayCircle size={15} /> Rosqueadora da PERF-05 piorando</button>
               <button className={c.nome === 'lote' ? 'ativo' : ''} onClick={() => cenario('lote')}><PlayCircle size={15} /> Lote suspeito na PERF-01</button>
-              <button className="fantasma" onClick={() => cenario('reiniciar')}><RotateCcw size={15} /> Reiniciar</button>
+              <button className="fantasma" data-tour="cenario-reiniciar" onClick={() => cenario('reiniciar')}><RotateCcw size={15} /> Reiniciar</button>
             </div>
             {c.nome === 'quebra' && c.fase === 'degradando' && <div className="aviso"><AlertOctagon size={15} /><span>Vibração em <b>{dec(c.vib_rel, 2)}×</b> o normal. Quebra em cerca de <b>{c.segundos_para_quebra} s</b> se ninguém agir.</span></div>}
             {c.nome === 'quebra' && c.fase === 'quebrou' && <div className="aviso"><AlertOctagon size={15} /><span>A RSQ-PERF05 quebrou e a SOR-PERF-05 parou. Gere a OS corretiva para voltar a produzir.</span></div>}

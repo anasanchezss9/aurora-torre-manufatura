@@ -69,7 +69,7 @@ export function PaginaWhatIf() {
           <h2>E se…?</h2>
         </div>
       </div>
-      <div className="whatif-grade">
+      <div className="whatif-grade" data-tour="whatif">
         <div className="card alavancas">
           <label>Linha</label>
           <select value={linha} onChange={(e) => setLinha(e.target.value)}>{LINHAS.map((l) => <option key={l}>{l}</option>)}</select>
@@ -212,12 +212,13 @@ function fmtCel(v: string | null) {
   return v.length > 10 && /^\d{4}-\d\d-\d\d/.test(v) ? v.slice(0, 10) : v
 }
 
-export function GenieGaveta({ aberto, onFechar, identidade }: { aberto: boolean; onFechar: () => void; identidade: string }) {
+export function GenieGaveta({ aberto, onFechar, identidade, perguntaPronta }: { aberto: boolean; onFechar: () => void; identidade: string; perguntaPronta?: string }) {
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [texto, setTexto] = useState('')
   const [conversa, setConversa] = useState<string | null>(null)
   const [sqlAberto, setSqlAberto] = useState<number | null>(null)
   const fim = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (perguntaPronta) setTexto(perguntaPronta) }, [perguntaPronta])
   useEffect(() => { fim.current?.scrollIntoView({ behavior: 'smooth' }) }, [msgs])
   const perguntar = async (q: string) => {
     if (!q.trim()) return
@@ -240,7 +241,7 @@ export function GenieGaveta({ aberto, onFechar, identidade }: { aberto: boolean;
   return (
     <AnimatePresence>
       {aberto && (
-        <motion.aside className="gaveta" initial={{ x: 520 }} animate={{ x: 0 }} exit={{ x: 520 }} transition={{ type: 'spring', damping: 26, stiffness: 240 }}>
+        <motion.aside className="gaveta" data-tour="genie-gaveta" initial={{ x: 520 }} animate={{ x: 0 }} exit={{ x: 520 }} transition={{ type: 'spring', damping: 26, stiffness: 240 }}>
           <div className="gaveta-topo">
             <div><div className="eyebrow">Genie dentro do app</div><h3><MessageSquareText size={18} /> Pergunte sobre a fábrica</h3>
               <small>{identidade === 'usuario' ? 'Responde com as suas permissões no Unity Catalog' : 'Responde com as permissões do app'}</small></div>
@@ -276,7 +277,7 @@ export function GenieGaveta({ aberto, onFechar, identidade }: { aberto: boolean;
             ))}
             <div ref={fim} />
           </div>
-          <form className="gaveta-entrada" onSubmit={(e) => { e.preventDefault(); perguntar(texto) }}>
+          <form className="gaveta-entrada" data-tour="genie-pergunta" onSubmit={(e) => { e.preventDefault(); perguntar(texto) }}>
             <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Pergunte em português…" />
             <button type="submit" disabled={!texto.trim()}><Send size={16} /></button>
           </form>
